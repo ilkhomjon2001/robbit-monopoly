@@ -58,7 +58,8 @@ export default function App() {
     themeId: 'uzbekistan',
     boardSide: 11,
     messages: [],
-    activeTrade: null
+    activeTrade: null,
+    isDiceRolling: false
   });
 
   const [chatOpen, setChatOpen] = useState(false);
@@ -141,12 +142,16 @@ export default function App() {
   const updateRemoteState = async (newState: GameState) => {
     if (!onlineMode || !roomId) return;
     try {
-      await updateDoc(doc(db, 'games', roomId), {
+      const docRef = doc(db, 'games', roomId);
+      // Use a timestamp to detect if we're working with stale data if necessary,
+      // but for now, simple update is okay if we combine actions.
+      await updateDoc(docRef, {
         ...newState,
         updatedAt: serverTimestamp()
       });
     } catch (err) {
       console.error("Update error:", err);
+      // If we fail, the local state will be overwritten by the next snapshot anyway
     }
   };
 
@@ -278,6 +283,14 @@ export default function App() {
   };
 
   const [isRolling, setIsRolling] = useState(false);
+  const [internalIsRolling, setInternalIsRolling] = useState(false);
+
+  // Sync internalIsRolling with Firestore state
+  useEffect(() => {
+    if (onlineMode && gameState.isDiceRolling !== undefined) {
+      setIsRolling(gameState.isDiceRolling);
+    }
+  }, [gameState.isDiceRolling, onlineMode]);
   const [selectedTileIndex, setSelectedTileIndex] = useState<number | null>(null);
   const [modalType, setModalType] = useState<'buy' | 'rent' | 'info' | 'tax' | 'luck' | 'debt' | null>(null);
   const [currentLuckCard, setCurrentLuckCard] = useState<{ msg: string, amount: number, type: string } | null>(null);
@@ -492,18 +505,22 @@ export default function App() {
     });
   };
 
-  const rollDice = () => {
-    if (isRolling || gameState.gameOver) return;
+  const rollDice = async () => {
+    if (isRolling || internalIsRolling || gameState.gameOver) return;
     
     // Auth check for online
-    if (onlineMode && gameState.players[gameState.currentPlayerIndex]?.id !== currentUser?.uid) {
-      alert("Hozir sizning navbatingiz emas!");
-      return;
+    if (onlineMode) {
+      if (gameState.players[gameState.currentPlayerIndex]?.id !== currentUser?.uid) {
+        alert("Hozir sizning navbatingiz emas!");
+        return;
+      }
+      setInternalIsRolling(true);
+      await updateRemoteState({ ...gameState, isDiceRolling: true });
+    } else {
+      setIsRolling(true);
     }
 
-    setIsRolling(true);
-
-    setTimeout(() => {
+    setTimeout(async () => {
       const d1 = Math.floor(Math.random() * 6) + 1;
       const d2 = Math.floor(Math.random() * 6) + 1;
       const total = d1 + d2;
@@ -515,10 +532,13 @@ export default function App() {
         const newState = { 
           ...prev, 
           dice: [d1, d2],
-          logs: [...prev.logs.slice(-100), diceLog]
+          logs: [...prev.logs.slice(-100), diceLog],
+          isDiceRolling: false
         };
         
         setIsRolling(false);
+        setInternalIsRolling(false);
+        
         // Execute move logic with the absolute freshest state
         movePlayer(total, newState);
         return newState;
@@ -560,11 +580,19 @@ export default function App() {
     setTimeout(() => {
       // SECURITY: Only the active player's client should handle their own landing logic
       if (onlineMode && player.id !== currentUser?.uid) return;
-      handleLanding(player, landTile, afterMoveState);
+      
+      const res = handleLanding(player, landTile, afterMoveState);
+      if (res && res.immediateUpdate) {
+        if (onlineMode) updateRemoteState(res.newState);
+        else setGameState(res.newState);
+      }
     }, 500); 
   };
 
   const handleLanding = (player: Player, tile: Property, currentState: GameState) => {
+    let newState = { ...currentState };
+    let needsImmediateUpdate = false;
+
     // Only close modal if we are actually processing an automatic event (tax, jail, luck)
     // or if we were in the debt modal.
     if (modalType === 'debt' || tile.type === 'tax' || tile.type === 'gotojail' || tile.type === 'chance' || tile.type === 'chest') {
@@ -580,8 +608,9 @@ export default function App() {
         setSelectedTileIndex(player.position);
       } else {
         const logMsg = `${player.name} o'zining "${tile.name}" yerida.`;
-        const newState = { ...currentState, logs: [...currentState.logs.slice(-100), logMsg] };
-        nextTurn(newState);
+        newState = { ...currentState, logs: [...currentState.logs.slice(-100), logMsg] };
+        newState = nextTurn(newState, false);
+        needsImmediateUpdate = true;
       }
     } else if (tile.type === 'tax') {
       const taxAmount = tile.price || 100;
@@ -593,7 +622,7 @@ export default function App() {
         } else {
           handleBankruptcy(player.id);
         }
-        return;
+        return { newState, immediateUpdate: false };
       }
 
       const players = currentState.players.map((p, idx) => 
@@ -601,38 +630,37 @@ export default function App() {
       );
       const logMsg = `${player.name} "${tile.name}" uchun ${taxAmount} so'm soliq to'ladi.`;
       
-      const newState = { 
+      newState = { 
         ...currentState, 
         players,
         logs: [...currentState.logs.slice(-100), logMsg]
       };
       
-      if (onlineMode) updateRemoteState(newState);
-      else setGameState(newState);
-      
-      setModalType(null); // Clear modal after paying tax
-      nextTurn(newState);
+      newState = nextTurn(newState, false);
+      setModalType(null);
+      needsImmediateUpdate = true;
     } else if (tile.type === 'gotojail') {
       const players = currentState.players.map((p, idx) => 
         idx === currentState.currentPlayerIndex ? { ...p, position: 15, inJail: true } : p
       );
       const logMsg = `${player.name} Qamoqxonaga yuborildi!`;
       
-      const newState = { 
+      newState = { 
         ...currentState, 
         players,
         logs: [...currentState.logs.slice(-100), logMsg]
       };
 
-      if (onlineMode) updateRemoteState(newState);
-      else setGameState(newState);
-
-      nextTurn(newState);
+      newState = nextTurn(newState, false);
+      needsImmediateUpdate = true;
     } else if (tile.type === 'chance' || tile.type === 'chest') {
       handleLuck(player, tile.type, currentState);
     } else {
-      nextTurn(currentState);
+      newState = nextTurn(currentState, false);
+      needsImmediateUpdate = true;
     }
+
+    return { newState, immediateUpdate: needsImmediateUpdate };
   };
 
   const handleLuck = (player: Player, type: string, currentState: GameState) => {
@@ -697,91 +725,84 @@ export default function App() {
       }
     }
 
-    if (onlineMode) updateRemoteState(newState);
-    else setGameState(newState);
-
-    nextTurn(newState);
+    const finalState = nextTurn(newState, false);
+    if (onlineMode) updateRemoteState(finalState);
+    else setGameState(finalState);
   };
 
   const buyProperty = () => {
     if (selectedTileIndex === null) return;
 
-    setGameState(prev => {
-      const tile = prev.board[selectedTileIndex!];
-      const player = prev.players[prev.currentPlayerIndex];
-      
-      if (!tile.price || player.money < tile.price) return prev;
+    const tile = gameState.board[selectedTileIndex!];
+    const player = gameState.players[gameState.currentPlayerIndex];
+    
+    if (!tile.price || player.money < tile.price) return;
 
-      const players = prev.players.map((p, idx) => 
-        idx === prev.currentPlayerIndex 
-          ? { ...p, money: p.money - tile.price!, properties: [...p.properties, tile.id] } 
-          : p
-      );
-      
-      const board = prev.board.map((t, idx) => 
-        idx === selectedTileIndex ? { ...t, ownerId: player.id } : t
-      );
-      
-      const logMsg = `${player.name} "${tile.name}" yerini ${tile.price} so'mga sotib oldi.`;
-      const newState = { 
-        ...prev, 
-        players, 
-        board, 
-        logs: [...prev.logs.slice(-100), logMsg] 
-      };
+    const players = gameState.players.map((p, idx) => 
+      idx === gameState.currentPlayerIndex 
+        ? { ...p, money: p.money - tile.price!, properties: [...p.properties, tile.id] } 
+        : p
+    );
+    
+    const board = gameState.board.map((t, idx) => 
+      idx === selectedTileIndex ? { ...t, ownerId: player.id } : t
+    );
+    
+    const logMsg = `${player.name} "${tile.name}" yerini ${tile.price} so'mga sotib oldi.`;
+    let newState = { 
+      ...gameState, 
+      players, 
+      board, 
+      logs: [...gameState.logs.slice(-100), logMsg] 
+    };
 
-      if (onlineMode) updateRemoteState(newState);
+    newState = nextTurn(newState, false);
 
-      // Close modal and go to next turn
-      setModalType(null);
-      nextTurn(newState);
+    if (onlineMode) updateRemoteState(newState);
+    else setGameState(newState);
 
-      return newState;
-    });
+    setModalType(null);
   };
 
   const payRent = () => {
     if (selectedTileIndex === null) return;
     
-    setGameState(prev => {
-      const tile = prev.board[selectedTileIndex!];
-      const owner = prev.players.find(p => p.id === tile.ownerId);
-      const player = prev.players[prev.currentPlayerIndex];
-      
-      if (!owner || tile.isMortgaged) return prev;
+    const tile = gameState.board[selectedTileIndex!];
+    const owner = gameState.players.find(p => p.id === tile.ownerId);
+    const player = gameState.players[gameState.currentPlayerIndex];
+    
+    if (!owner || tile.isMortgaged) return;
 
-      let rentAmount = tile.rent ? tile.rent[tile.houses || 0] : 20;
-      
-      if (player.money < rentAmount) {
-        if (player.properties.length > 0) {
-          setModalType('debt');
-        } else {
-          handleBankruptcy(player.id);
-        }
-        return prev;
+    let rentAmount = tile.rent ? tile.rent[tile.houses || 0] : 20;
+    
+    if (player.money < rentAmount) {
+      if (player.properties.length > 0) {
+        setModalType('debt');
+      } else {
+        handleBankruptcy(player.id);
       }
+      return;
+    }
 
-      const players = prev.players.map(p => {
-        if (p.id === player.id) return { ...p, money: p.money - rentAmount };
-        if (p.id === owner.id) return { ...p, money: p.money + rentAmount };
-        return p;
-      });
-      
-      const logMsg = `${player.name} ${owner.name}ga ${rentAmount} so'm ijara haqi to'ladi.`;
-      const newState = { 
-        ...prev, 
-        players, 
-        logs: [...prev.logs.slice(-100), logMsg] 
-      };
-
-      if (onlineMode) updateRemoteState(newState);
-      
-      // Close modal and go to next turn
-      setModalType(null);
-      nextTurn(newState);
-
-      return newState;
+    const players = gameState.players.map(p => {
+      if (p.id === player.id) return { ...p, money: p.money - rentAmount };
+      if (p.id === owner.id) return { ...p, money: p.money + rentAmount };
+      return p;
     });
+    
+    const logMsg = `${player.name} ${owner.name}ga ${rentAmount} so'm ijara haqi to'ladi.`;
+    let newState = { 
+      ...gameState, 
+      players, 
+      logs: [...gameState.logs.slice(-100), logMsg] 
+    };
+
+    newState = nextTurn(newState, false);
+
+    if (onlineMode) updateRemoteState(newState);
+    else setGameState(newState);
+    
+    setModalType(null);
   };
 
   const handleBankruptcy = (playerId: string) => {
@@ -888,15 +909,19 @@ export default function App() {
     });
   };
 
-  const nextTurn = (currentState?: GameState) => {
+  const nextTurn = (currentState?: GameState, shouldUpdate = true) => {
     const stateToUse = currentState || gameState;
     let nextIndex = (stateToUse.currentPlayerIndex + 1) % stateToUse.players.length;
     while (stateToUse.players[nextIndex].isBankrupt) {
       nextIndex = (nextIndex + 1) % stateToUse.players.length;
     }
     const newState = { ...stateToUse, currentPlayerIndex: nextIndex };
-    if (onlineMode) updateRemoteState(newState);
-    else setGameState(newState);
+    
+    if (shouldUpdate) {
+      if (onlineMode) updateRemoteState(newState);
+      else setGameState(newState);
+    }
+    return newState;
   };
 
   // Helper to get tile positions for the 15x15 board (60 total)

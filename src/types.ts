@@ -60,6 +60,7 @@ export interface GameState {
   boardSide: number;
   messages?: ChatMessage[];
   activeTrade?: TradeProposal | null;
+  isDiceRolling?: boolean;
 }
 
 export interface Theme {
