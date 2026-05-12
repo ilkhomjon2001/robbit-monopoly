@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "Game": {
+      "title": "Monopoly Game",
+      "description": "Holds the state of a single monopoly game session",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "players": { "type": "array" },
+        "currentPlayerIndex": { "type": "integer" },
+        "board": { "type": "array" },
+        "dice": { "type": "array" },
+        "logs": { "type": "array" },
+        "messages": { "type": "array" },
+        "activeTrade": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "adminId": { "type": "string" }
+      },
+      "required": ["status", "players", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "games/{gameId}": {
+      "schema": "Game",
+      "description": "A single game instance identified by a room code"
+    }
+  }
+}

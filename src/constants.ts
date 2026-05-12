@@ -1,0 +1,233 @@
+import { Property, Theme } from './types';
+
+export const THEMES: Theme[] = [
+  {
+    id: 'uzbekistan',
+    name: 'O\'zbekiston',
+    description: 'Vatanimizning go\'zal manzillari va shaharlari bo\'ylab sayohat.',
+    backgroundImage: 'https://images.unsplash.com/photo-1528154291023-a6525fabe5b4?q=80&w=2600&auto=format&fit=crop',
+    tileNames: {},
+    colors: { board: '#0f172a', text: '#f8fafc', accent: '#10b981' }
+  },
+  {
+    id: 'countries',
+    name: 'Davlatlar',
+    description: 'Dunyoning eng qudratli va boy davlatlari imperiyasini quring.',
+    backgroundImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2600&auto=format&fit=crop',
+    tileNames: {
+      'Tosh: Chilonzor': 'Qozog\'iston',
+      'Tosh: Sergeli': 'Qirg\'iziston',
+      'Sam: Registon': 'Turkiya',
+      'Sam: Siyob': 'Ozarbayjon',
+      'Sam: Shohi Zinda': 'Eron',
+      'Bux: Labi Hovuz': 'Hindiston',
+      'Bux: Minorai Kalon': 'Xitoy',
+      'Bux: Ark Qal\'asi': 'Yaponiya',
+      'Xiva: Ichan Qal\'a': 'Rossiya',
+      'Xiva: Kalta Minor': 'Ukraina',
+      'Xiva: Islom Xo\'ja': 'Polsha',
+      'Qarshi: Nasaf': 'Germaniya',
+      'Qarshi: Kok Gumbaz': 'Fransiya',
+      'Qarshi: Abu Ubayda': 'Italiya',
+      'Nam: Afsonalar': 'Ispaniya',
+      'Nam: Chodak': 'Portugaliya',
+      'Nam: Pop': 'Gretsiya',
+      'And: Bog\'ishamol': 'Braziliya',
+      'And: Eski Shaxar': 'Argentina',
+      'And: Xonobod': 'Meksika',
+      'Far: Marg\'ilon': 'Kanada',
+      'Far: Qo\'qon': 'Avstraliya',
+      'Far: Rishton': 'Yangi Zelandiya',
+      'Ter: Termiziy': 'Misr',
+      'Ter: Dalvarzin': 'Marokash',
+      'Ter: Amudaryo': 'Janubiy Afrika',
+      'Nukus: Savitskiy': 'Shveytsariya',
+      'Nukus: Mizdaxqon': 'Avstriya',
+      'Nukus: Aral Denizi': 'Belgiya',
+      'Gul: Sirdaryo': 'Buyuk Britaniya',
+      'Gul: Yangier': 'AQSH',
+      'Gul: Sayxunobud': 'Janubiy Koreya',
+      'TC: Hilton': 'Dubay',
+      'TC: Nest One': 'Silikon Vodiysi'
+    },
+    colors: { board: '#020617', text: '#f1f5f9', accent: '#3b82f6' }
+  },
+  {
+    id: 'hp',
+    name: 'Harry Potter',
+    description: 'Sehrgarlar dunyosining eng mashhur joylariga egalik qiling.',
+    backgroundImage: 'https://images.unsplash.com/photo-1547756536-cde3673fa2e5?q=80&w=2600&auto=format&fit=crop',
+    tileNames: {
+      'Tosh: Chilonzor': 'Dursleylar uyi',
+      'Tosh: Sergeli': 'Magllar ko\'chasi',
+      'Sam: Registon': 'Diagon Alley',
+      'Sam: Siyob': 'Ollivanders',
+      'Sam: Shohi Zinda': 'Gringotts',
+      'Bux: Labi Hovuz': 'Hogsmeade',
+      'Bux: Minorai Kalon': 'Three Broomsticks',
+      'Bux: Ark Qal\'asi': 'Honeydukes',
+      'Xiva: Ichan Qal\'a': 'Gryffindor',
+      'Xiva: Kalta Minor': 'Slytherin',
+      'Xiva: Islom Xo\'ja': 'Ravenclaw',
+      'Qarshi: Nasaf': 'Hufflepuff',
+      'Qarshi: Kok Gumbaz': 'Quidditch Field',
+      'Qarshi: Abu Ubayda': 'Great Hall',
+      'Nam: Afsonalar': 'Forbidden Forest',
+      'Nam: Chodak': 'Hagrid\'s Hut',
+      'Nam: Pop': 'Whomping Willow',
+      'And: Bog\'ishamol': 'Ministry of Magic',
+      'And: Eski Shaxar': 'Department of Mysteries',
+      'And: Xonobod': 'St. Mungo\'s',
+      'Far: Marg\'ilon': 'Borgin and Burkes',
+      'Far: Qo\'qon': 'Malfoy Manor',
+      'Far: Rishton': 'Shrieking Shack',
+      'Ter: Termiziy': 'Room of Requirement',
+      'Ter: Dalvarzin': 'Astronomy Tower',
+      'Ter: Amudaryo': 'Dumbledore\'s Office',
+      'Nukus: Savitskiy': 'Godric\'s Hollow',
+      'Nukus: Mizdaxqon': 'Shell Cottage',
+      'Nukus: Aral Denizi': 'Lovegood House',
+      'Gul: Sirdaryo': 'Hogwarts Express',
+      'Gul: Yangier': 'Platform 9 3/4',
+      'Gul: Sayxunobud': 'Knight Bus',
+      'TC: Hilton': 'Burrows',
+      'TC: Nest One': 'Hogwarts Qal\'asi'
+    },
+    colors: { board: '#1e1b4b', text: '#e0e7ff', accent: '#f59e0b' }
+  },
+  {
+    id: 'wick',
+    name: 'John Wick',
+    description: 'Professional qotillar dunyosi va Kontinental imperiyasi.',
+    backgroundImage: 'https://images.unsplash.com/photo-1502444330042-d1a1ddf9bb5b?q=80&w=2600&auto=format&fit=crop',
+    tileNames: {
+      'Tosh: Chilonzor': 'The Red Circle',
+      'Tosh: Sergeli': 'Underground NY',
+      'Sam: Registon': 'The Continental NYC',
+      'Sam: Siyob': 'The Library',
+      'Sam: Shohi Zinda': 'Sommelier',
+      'Bux: Labi Hovuz': 'The High Table',
+      'Bux: Minorai Kalon': 'Adjudicator',
+      'Bux: Ark Qal\'asi': 'The Elder',
+      'Xiva: Ichan Qal\'a': 'Casablanca',
+      'Xiva: Kalta Minor': 'Rome Underground',
+      'Xiva: Islom Xo\'ja': 'Osaka Continental',
+      'Qarshi: Nasaf': 'Berlin Gallery',
+      'Qarshi: Kok Gumbaz': 'Paris Streets',
+      'Qarshi: Abu Ubayda': 'Sacré-Cœur',
+      'Nam: Afsonalar': 'The Harbinger',
+      'Nam: Chodak': 'The Bowery King',
+      'Nam: Pop': 'Tick Tock Man',
+      'And: Bog\'ishamol': 'The Accountant',
+      'And: Eski Shaxar': 'Safe House',
+      'And: Xonobod': 'The Vault',
+      'Far: Marg\'ilon': 'Coin Registry',
+      'Far: Qo\'qon': 'Market Maker',
+      'Far: Rishton': 'Contractor',
+      'Ter: Termiziy': 'Executioner',
+      'Ter: Dalvarzin': 'Assassin Guild',
+      'Ter: Amudaryo': 'Justice Court',
+      'Nukus: Savitskiy': 'Blood Oath',
+      'Nukus: Mizdaxqon': 'Marker',
+      'Nukus: Aral Denizi': 'Excommunicado',
+      'Gul: Sirdaryo': 'The Gun Shop',
+      'Gul: Yangier': 'Bulletproof Suit',
+      'Gul: Sayxunobud': 'Mustang 69',
+      'TC: Hilton': 'Management',
+      'TC: Nest One': 'High Table Seat'
+    },
+    colors: { board: '#0a0a0a', text: '#fafafa', accent: '#dc2626' }
+  }
+];
+
+export const PLAYER_COLORS = [
+  '#ef4444', // red-500
+  '#3b82f6', // blue-500
+  '#10b981', // emerald-500
+  '#f59e0b', // amber-500
+  '#a855f7', // purple-500
+  '#f97316', // orange-500
+  '#ec4899', // pink-500
+  '#06b6d4', // cyan-500
+  '#84cc16', // lime-500
+  '#6366f1', // indigo-500
+  '#14b8a6', // teal-500
+  '#f43f5e', // rose-500
+];
+
+export const BOARD_CONFIGS = [
+  { id: 'mini', name: 'Mini', side: 8, total: 28, description: 'Juda tez (28 katak)' },
+  { id: 'small', name: 'Kichik', side: 10, total: 36, description: 'Tezkor (36 katak)' },
+  { id: 'normal', name: 'Standart', side: 11, total: 40, description: 'Klassik (40 katak)' },
+  { id: 'pro', name: 'Pro', side: 13, total: 48, description: 'Professional (48 katak)' },
+  { id: 'large', name: 'Katta', side: 14, total: 52, description: 'Katta (52 katak)' },
+  { id: 'mega', name: 'Mega', side: 16, total: 60, description: 'Mega (60 katak)' },
+];
+
+export const INITIAL_MONEY = 500; // Adjusted per user request
+export const BOARD_SIZE = 16;
+export const TOTAL_TILES = 60;
+
+export const BOARD_TILES: Property[] = [
+  { id: '0', name: 'START', type: 'go' },
+  { id: '1', name: 'Tosh: Chilonzor', type: 'property', group: 'brown', price: 60, rent: [2, 10, 30, 90, 160, 250], housePrice: 50, color: '#78350f' },
+  { id: '2', name: "Omad", type: 'chance' },
+  { id: '3', name: 'Tosh: Sergeli', type: 'property', group: 'brown', price: 60, rent: [4, 20, 60, 180, 320, 450], housePrice: 50, color: '#78350f' },
+  { id: '4', name: 'Daromad Solig\'i', type: 'tax', price: 200 },
+  { id: '5', name: 'Shimol Vokzal', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+  { id: '6', name: 'Sam: Registon', type: 'property', group: 'light-blue', price: 100, rent: [6, 30, 90, 270, 400, 550], housePrice: 50, color: '#bae6fd' },
+  { id: '7', name: 'Xayriya', type: 'chest' },
+  { id: '8', name: 'Sam: Siyob', type: 'property', group: 'light-blue', price: 100, rent: [6, 30, 90, 270, 400, 550], housePrice: 50, color: '#bae6fd' },
+  { id: '9', name: 'Sam: Shohi Zinda', type: 'property', group: 'light-blue', price: 120, rent: [8, 40, 100, 300, 450, 600], housePrice: 50, color: '#bae6fd' },
+  { id: '10', name: 'Elektr', type: 'utility', price: 150 },
+  { id: '11', name: 'Bux: Labi Hovuz', type: 'property', group: 'pink', price: 140, rent: [10, 50, 150, 450, 625, 750], housePrice: 100, color: '#fbcfe8' },
+  { id: '12', name: 'Bux: Minorai Kalon', type: 'property', group: 'pink', price: 140, rent: [10, 50, 150, 450, 625, 750], housePrice: 100, color: '#fbcfe8' },
+  { id: '13', name: 'Bux: Ark Qal\'asi', type: 'property', group: 'pink', price: 160, rent: [12, 60, 180, 500, 700, 900], housePrice: 100, color: '#fbcfe8' },
+  { id: '14', name: 'Hasharot Solig\'i', type: 'tax', price: 100 },
+  { id: '15', name: 'Bux: Chor Minor', type: 'property', group: 'pink', price: 160, rent: [12, 60, 180, 500, 700, 900], housePrice: 100, color: '#fbcfe8' },
+  { id: '16', name: 'Xiva: Ichan Qal\'a', type: 'property', group: 'orange', price: 180, rent: [14, 70, 200, 550, 750, 950], housePrice: 100, color: '#fdba74' },
+  { id: '17', name: 'Xiva: Kalta Minor', type: 'property', group: 'orange', price: 180, rent: [14, 70, 200, 550, 750, 950], housePrice: 100, color: '#fdba74' },
+  { id: '18', name: "Omad", type: 'chance' },
+  { id: '19', name: 'Xiva: Islom Xo\'ja', type: 'property', group: 'orange', price: 200, rent: [16, 80, 220, 600, 800, 1000], housePrice: 100, color: '#fdba74' },
+  { id: '20', name: 'Janub Vokzal', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+  { id: '21', name: 'Qarshi: Nasaf', type: 'property', group: 'red', price: 220, rent: [18, 90, 250, 700, 875, 1050], housePrice: 150, color: '#fca5a5' },
+  { id: '22', name: 'Xayriya', type: 'chest' },
+  { id: '23', name: 'Qarshi: Kok Gumbaz', type: 'property', group: 'red', price: 220, rent: [18, 90, 250, 700, 875, 1050], housePrice: 150, color: '#fca5a5' },
+  { id: '24', name: 'Qarshi: Abu Ubayda', type: 'property', group: 'red', price: 240, rent: [20, 100, 300, 750, 925, 1100], housePrice: 150, color: '#fca5a5' },
+  { id: '25', name: 'Suv', type: 'utility', price: 150 },
+  { id: '26', name: 'Nam: Afsonalar', type: 'property', group: 'yellow', price: 260, rent: [22, 110, 330, 800, 975, 1150], housePrice: 150, color: '#fef08a' },
+  { id: '27', name: 'Nam: Chodak', type: 'property', group: 'yellow', price: 260, rent: [22, 110, 330, 800, 975, 1150], housePrice: 150, color: '#fef08a' },
+  { id: '28', name: 'Nam: Pop', type: 'property', group: 'yellow', price: 280, rent: [24, 120, 360, 850, 1025, 1200], housePrice: 150, color: '#fef08a' },
+  { id: '29', name: 'Soliq', type: 'tax', price: 150 },
+  { id: '30', name: 'TURARGOX', type: 'parking' },
+  { id: '31', name: 'And: Bog\'ishamol', type: 'property', group: 'green', price: 300, rent: [26, 130, 390, 900, 1100, 1275], housePrice: 200, color: '#86efac' },
+  { id: '32', name: 'And: Eski Shaxar', type: 'property', group: 'green', price: 300, rent: [26, 130, 390, 900, 1100, 1275], housePrice: 200, color: '#86efac' },
+  { id: '33', name: 'Xayriya', type: 'chest' },
+  { id: '34', name: 'And: Xonobod', type: 'property', group: 'green', price: 320, rent: [28, 150, 450, 1000, 1200, 1400], housePrice: 200, color: '#86efac' },
+  { id: '35', name: 'Sharq Vokzal', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+  { id: '36', name: 'Far: Marg\'ilon', type: 'property', group: 'purple', price: 350, rent: [35, 175, 500, 1100, 1300, 1500], housePrice: 200, color: '#d8b4fe' },
+  { id: '37', name: 'Omad', type: 'chance' },
+  { id: '38', name: 'Far: Qo\'qon', type: 'property', group: 'purple', price: 350, rent: [35, 175, 500, 1100, 1300, 1500], housePrice: 200, color: '#d8b4fe' },
+  { id: '39', name: 'Far: Rishton', type: 'property', group: 'purple', price: 400, rent: [50, 200, 600, 1400, 1700, 2000], housePrice: 200, color: '#d8b4fe' },
+  { id: '40', name: 'Gaz', type: 'utility', price: 200 },
+  { id: '41', name: 'Ter: Termiziy', type: 'property', group: 'lime', price: 420, rent: [55, 220, 660, 1500, 1850, 2200], housePrice: 250, color: '#bef264' },
+  { id: '42', name: 'Ter: Dalvarzin', type: 'property', group: 'lime', price: 420, rent: [55, 220, 660, 1500, 1850, 2200], housePrice: 250, color: '#bef264' },
+  { id: '43', name: 'Xayriya', type: 'chest' },
+  { id: '44', name: 'Ter: Amudaryo', type: 'property', group: 'lime', price: 450, rent: [60, 240, 720, 1600, 1950, 2400], housePrice: 250, color: '#bef264' },
+  { id: '45', name: 'Ter: Fayoz Tepa', type: 'property', group: 'lime', price: 450, rent: [60, 240, 720, 1600, 1950, 2400], housePrice: 250, color: '#bef264' },
+  { id: '46', name: 'Nukus: Savitskiy', type: 'property', group: 'cyan', price: 480, rent: [65, 260, 780, 1700, 2100, 2600], housePrice: 300, color: '#67e8f9' },
+  { id: '47', name: 'Omad', type: 'chance' },
+  { id: '48', name: 'Nukus: Mizdaxqon', type: 'property', group: 'cyan', price: 480, rent: [65, 260, 780, 1700, 2100, 2600], housePrice: 300, color: '#67e8f9' },
+  { id: '49', name: 'Nukus: Aral Denizi', type: 'property', group: 'cyan', price: 500, rent: [70, 300, 900, 1800, 2300, 2800], housePrice: 300, color: '#67e8f9' },
+  { id: '50', name: 'G\'arb Vokzal', type: 'railroad', price: 200, rent: [25, 50, 100, 200] },
+  { id: '51', name: 'Gul: Sirdaryo', type: 'property', group: 'indigo', price: 550, rent: [80, 350, 1000, 2000, 2500, 3000], housePrice: 350, color: '#818cf8' },
+  { id: '52', name: 'Xayriya', type: 'chest' },
+  { id: '53', name: 'Gul: Yangier', type: 'property', group: 'indigo', price: 550, rent: [80, 350, 1000, 2000, 2500, 3000], housePrice: 350, color: '#818cf8' },
+  { id: '54', name: 'Gul: Sayxunobud', type: 'property', group: 'indigo', price: 600, rent: [90, 400, 1100, 2200, 2700, 3200], housePrice: 350, color: '#818cf8' },
+  { id: '55', name: 'Bank Komissiya', type: 'tax', price: 300 },
+  { id: '56', name: 'TC: Hilton', type: 'property', group: 'dark-blue', price: 750, rent: [100, 500, 1500, 3500, 4500, 5500], housePrice: 500, color: '#1e3a8a' },
+  { id: '57', name: 'Omad', type: 'chance' },
+  { id: '58', name: 'TC: Nest One', type: 'property', group: 'dark-blue', price: 1000, rent: [200, 1000, 2500, 5000, 7000, 10000], housePrice: 500, color: '#1e3a8a' },
+  { id: '59', name: 'Luks Soliq', type: 'tax', price: 500 },
+];
+

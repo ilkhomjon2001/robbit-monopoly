@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidGameState(data) {
+      return data.status in ['waiting', 'playing', 'finished'] &&
+             data.players is list;
+    }
+
+    function isSafeParticipant(data, uid) {
+      // Use list.size() checks combined with short-circuiting to safely check up to 12 players
+      let ps = data.players;
+      return (ps.size() > 0 && ps[0].id == uid) ||
+             (ps.size() > 1 && ps[1].id == uid) ||
+             (ps.size() > 2 && ps[2].id == uid) ||
+             (ps.size() > 3 && ps[3].id == uid) ||
+             (ps.size() > 4 && ps[4].id == uid) ||
+             (ps.size() > 5 && ps[5].id == uid) ||
+             (ps.size() > 6 && ps[6].id == uid) ||
+             (ps.size() > 7 && ps[7].id == uid) ||
+             (ps.size() > 8 && ps[8].id == uid) ||
+             (ps.size() > 9 && ps[9].id == uid) ||
+             (ps.size() > 10 && ps[10].id == uid) ||
+             (ps.size() > 11 && ps[11].id == uid);
+    }
+
+    match /games/{gameId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(gameId) && isValidGameState(incoming()) && incoming().adminId == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(gameId) && (
+        // Action: Join (Anyone can join if room is waiting)
+        (existing().status == 'waiting' && incoming().status == 'waiting' && 
+         incoming().diff(existing()).affectedKeys().hasAny(['players', 'updatedAt'])) ||
+        
+        // Action: Start (Only Admin)
+        (existing().status == 'waiting' && incoming().status == 'playing' && 
+         existing().adminId == request.auth.uid) ||
+        
+        // Action: Play (Participants)
+        (existing().status == 'playing' && isSafeParticipant(existing(), request.auth.uid) && (
+          incoming().diff(existing()).affectedKeys().hasAny(['players', 'currentPlayerIndex', 'dice', 'logs', 'board', 'updatedAt', 'gameOver', 'winners'])
+        )) ||
+
+        // Admin override
+        (existing().adminId == request.auth.uid)
+      );
+    }
+  }
+}
